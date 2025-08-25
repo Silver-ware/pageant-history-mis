@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gallery Example</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        /* Original styles remain unchanged */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            overflow: hidden;
+        }
+
+        .gallery-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(10px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .gallery {
+            width: 90%;
+            height: 90vh;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            grid-template-rows: repeat(3, 1fr);
+            gap: 10px;
+            position: relative;
+        }
+
+        .gallery-item {
+            position: relative;
+            background: #007bff;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            cursor: pointer;
+        }
+
+        .gallery-item:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+        }
+
+        .gallery-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .gallery-item .details {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            background: crimson;
+            color: white;
+            text-align: center;
+            font-size: 0.9rem;
+            padding: 5px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .gallery-item:hover .details {
+            opacity: 1;
+        }
+
+        .arrow {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 2rem;
+            color: white;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .arrow.left {
+            left: 35px;
+            transition: all 200ms ease-in-out;
+        }
+        .arrow.left:hover{
+          scale: 1.1;
+        }
+
+        .arrow.right {
+            right: 35px;
+            transition: all 200ms ease-in-out;
+        }
+        .arrow.right:hover{
+          scale: 1.1;
+        }
+
+        .gallery-title {
+            background: #ff0000;
+            color: white;
+            font-size: 2rem;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Specific grid placements */
+        .item-1 { grid-column: 1 / 2; grid-row: 1 / 3; }
+        .item-2 { grid-column: 2 / 3; grid-row: 1 / 2; }
+        .item-3 { grid-column: 3 / 4; grid-row: 1 / 2; }
+        .item-4 { grid-column: 4 / 5; grid-row: 1 / 2; }
+        .item-5 { grid-column: 2 / 3; grid-row: 2 / 3; }
+        .item-6 { grid-column: 3 / 4; grid-row: 2 / 3; }
+        .item-7 { grid-column: 1 / 2; grid-row: 3 / 4; }
+        .item-8 { grid-column: 2 / 4; grid-row: 3 / 4; }
+        .item-9 { grid-column: 4 / 5; grid-row: 2 / 4; }
+
+        /* Modal styling */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            z-index: 1000;
+            display: none;
+        }
+
+        .modal img {
+            max-width: 80%;
+            max-height: 70%;
+            border-radius: 10px;
+            margin-bottom: 10px;
+        }
+
+        .modal .details {
+            background: crimson;
+            color: white;
+            padding: 10px;
+            text-align: center;
+            border-radius: 5px;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 10px;
+            right: 20px;
+            color: white;
+            font-size: 2rem;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+<div class="gallery-overlay">
+    <div class="arrow left">
+        <i class="fas fa-chevron-left"></i>
+    </div>
+    <div class="gallery">
+        <div class="gallery-item item-1" data-title="Image 1" data-description="This is the first image">
+            <img src="https://via.placeholder.com/150" alt="Placeholder">
+            <div class="details">Image 1: This is the 1st image</div>
+        </div>
+        <div class="gallery-item item-2" data-title="Image 2" data-description="This is the second image">
+            <img src="https://via.placeholder.com/150" alt="Placeholder">
+            <div class="details">Image 2: This is the 2nd image</div>
+        </div>
+        <div class="gallery-item item-3" data-title="Image 2" data-description="This is the second image">
+          <img src="https://via.placeholder.com/150" alt="Placeholder">
+          <div class="details">Image 3: This is the 3rd image</div>
+      </div>
+      <div class="gallery-item item-4" data-title="Image 2" data-description="This is the second image">
+        <img src="https://via.placeholder.com/150" alt="Placeholder">
+        <div class="details">Image 4: This is the 4th image</div>
+      </div>
+      <div class="gallery-item item-5" data-title="Image 2" data-description="This is the second image">
+        <img src="https://via.placeholder.com/150" alt="Placeholder">
+        <div class="details">Image 5: This is the 5th image</div>
+      </div>
+      <div class="gallery-item item-6" data-title="Image 2" data-description="This is the second image">
+        <img src="https://via.placeholder.com/150" alt="Placeholder">
+        <div class="details">Image 6: This is the 6th image</div>
+      </div>
+      <div class="gallery-item item-7" data-title="Image 2" data-description="This is the second image">
+        <img src="https://via.placeholder.com/150" alt="Placeholder">
+        <div class="details">Image 7: This is the 7th image</div>
+      </div>
+      <div class="gallery-item item-8" data-title="Image 2" data-description="This is the second image">
+        <img src="https://via.placeholder.com/150" alt="Placeholder">
+        <div class="details">Image 8: This is the 8th image</div>
+      </div>
+      <div class="gallery-item item-9" data-title="Image 2" data-description="This is the second image">
+        <img src="https://via.placeholder.com/150" alt="Placeholder">
+        <div class="details">Image 9: This is the 9th image</div>
+      </div>
+      <div class="gallery-item gallery-title">2024</div>
+    </div>
+    <div class="arrow right">
+      <i class="fas fa-chevron-right"></i>
+    </div>
+</div>
+
+<div class="modal">
+    <span class="modal-close">&times;</span>
+    <img src="" alt="">
+    <div class="details"></div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+    let shuffleInterval;
+
+    function shuffleGallery() {
+      const $gallery = $('.gallery');
+      const $items = $gallery.children('.gallery-item').not('.gallery-title');
+
+      $items.sort(() => Math.random() - 0.5).appendTo($gallery);
+
+      $items.each(function(index) {
+          $(this).removeClass(function(index, className) {
+              return (className.match(/\bitem-\d+\b/g) || []).join(' ');
+          }).addClass(`item-${index + 1}`);
+      });
+
+      // console.log($items);
+  }
+
+
+    $(document).ready(function () {
+        // Start shuffle interval
+        shuffleInterval = setInterval(shuffleGallery, 5000);
+
+        // Pause shuffle on hover
+        $('.gallery-item').hover(
+            function () { clearInterval(shuffleInterval); },
+            function () { shuffleInterval = setInterval(shuffleGallery, 5000); }
+        );
+
+        // Double click to show modal
+        $('.gallery-item').on('dblclick', function () {
+            const $this = $(this);
+            const title = $this.data('title');
+            const description = $this.data('description');
+            const src = $this.find('img').attr('src');
+
+            $('.modal img').attr('src', src);
+            $('.modal .details').text(`${title}: ${description}`);
+            $('.modal').fadeIn();
+        });
+
+        // Close modal
+        $('.modal-close').on('click', function () {
+            $('.modal').fadeOut();
+        });
+    });
+</script>
+
+</body>
+</html>
